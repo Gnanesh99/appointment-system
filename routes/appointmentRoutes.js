@@ -5,10 +5,14 @@ const router = express.Router();
 const {
   bookAppointment,
   getMyAppointments,
-  cancelAppointment
+  cancelAppointment,
+  getProfessorAppointments
 } = require('../controllers/appointmentController');
 const { protect } = require('../middleware/authMiddleware');
 
+
+// add this line with the others
+router.get('/professor', protect, getProfessorAppointments);
 // POST /api/appointments — student books a slot
 router.post('/', protect, bookAppointment);
 

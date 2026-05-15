@@ -103,4 +103,23 @@ const cancelAppointment = async (req, res) => {
   }
 };
 
-module.exports = { bookAppointment, getMyAppointments, cancelAppointment };
+// ─── VIEW PROFESSOR APPOINTMENTS ──────────────────────────────────
+// GET /api/appointments/professor
+const getProfessorAppointments = async (req, res) => {
+  try {
+    if (req.user.role !== 'professor') {
+      return res.status(403).json({ message: 'Only professors can view this' });
+    }
+
+    const appointments = await Appointment.find({ professor: req.user._id })
+      .populate('student', 'name email')
+      .populate('availability', 'date startTime endTime')
+      .sort({ createdAt: -1 });
+
+    res.json(appointments);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = { bookAppointment, getMyAppointments, cancelAppointment, getProfessorAppointments };

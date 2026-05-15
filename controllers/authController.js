@@ -71,4 +71,16 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+// GET /api/users/professors
+const getProfessors = async (req, res) => {
+  try {
+    const professors = await User.find({ role: 'professor' })
+      .select('_id name email'); // only send what frontend needs
+    res.json(professors);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// don't forget to export it
+module.exports = { register, login, getProfessors };
