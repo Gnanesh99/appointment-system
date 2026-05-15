@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AppointmentSys</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .landing-wrapper {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content:center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .landing-logo {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .landing-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .landing-title span {
+      color: var(--primary);
+    }
+
+    .landing-subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 48px;
+      max-width: 420px;
+    }
+
+    .landing-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .landing-buttons .btn {
+      width: 160px;
+      padding: 14px 24px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="landing-wrapper">
+    <div class="landing-logo">📅</div>
+    <h1 class="landing-title">Appointment System </h1>
+    <p class="landing-subtitle">Book appointments with your professors — simple, fast, and hassle-free.</p>
+
+    <div class="landing-buttons">
+      <a href="/login.html"    class="btn btn-primary">Login</a>
+      <a href="/register.html" class="btn btn-primary">Register</a>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    // If already logged in, skip landing and go straight to dashboard
+    if (isLoggedIn()) {
+      const { role } = getUser();
+      window.location.href = role === 'professor'
+        ? '/professor/dashboard.html'
+        : '/student/dashboard.html';
+    }
+  </script>
+</body>
+</html>

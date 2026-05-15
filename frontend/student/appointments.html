@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Appointments</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a class="navbar-brand" href="#">📅 AppointmentSys</a>
+    <div class="navbar-right">
+      <span>Hello, <strong id="username-display"></strong></span>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-header">
+      <h1>My Appointments</h1>
+      <p>Track all your booked appointments</p>
+    </div>
+
+    <div class="nav-links">
+      <a href="/student/dashboard.html">Professors</a>
+      <a href="/student/appointments.html" class="active">My Appointments</a>
+    </div>
+
+    <div class="card">
+      <h2>Appointment History</h2>
+      <div id="msg" class="alert"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Professor</th>
+            <th>Slot Date</th>
+            <th>Slot Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="appointments-list">
+          <tr><td colspan="3" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script>
+    requireAuth('student');
+    greetUser();
+
+    async function loadAppointments() {
+      try {
+        const appointments = await AppointmentAPI.myAppointments();
+        const tbody = document.getElementById('appointments-list');
+
+        if (!appointments.length) {
+          tbody.innerHTML = '<tr><td colspan="3" class="empty">No appointments yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = appointments.map(appt => {
+          const status = appt.status || 'booked';
+          const badgeClass = status === 'cancelled' ? 'badge-red'
+                           : status === 'booked'    ? 'badge-blue'
+                           : 'badge-gray';
+          // availability is populated: { date, startTime, endTime }
+          const date = appt.availability ? appt.availability.date : '—';
+          const time = appt.availability
+            ? `${appt.availability.startTime} - ${appt.availability.endTime}`
+            : '—';
+ 
+          return `
+            <tr>
+              <td><strong>${appt.professor?.name || 'Professor'}</strong></td>
+              <td>${date}</td>
+              <td>${time}</td>
+              <td><span class="badge ${badgeClass}">${status}</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        showError('msg', err.message);
+      }
+    }
+
+    loadAppointments();
+  </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .professors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .professor-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .professor-card:hover {
+      box-shadow: 0 4px 20px rgba(79,110,247,0.12);
+      border-color: var(--primary);
+    }
+    .professor-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+      font-family: 'Sora', sans-serif;
+    }
+    .professor-name {
+      font-weight: 600;
+      font-size: 1rem;
+      font-family: 'Sora', sans-serif;
+    }
+    .professor-email {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a class="navbar-brand" href="#">📅 AppointmentSys</a>
+    <div class="navbar-right">
+      <span>Hello, <strong id="username-display"></strong></span>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-header">
+      <h1>Student Dashboard</h1>
+      <p>Select a professor to view their available slots</p>
+    </div>
+
+    <div class="nav-links">
+      <a href="/student/dashboard.html" class="active">Professors</a>
+      <a href="/student/appointments.html">My Appointments</a>
+    </div>
+
+    <div id="msg" class="alert"></div>
+
+    <div class="professors-grid" id="professors-grid">
+      <!-- Cards rendered here -->
+      <p style="color:var(--muted); font-size:0.9rem;">Loading professors...</p>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script>
+    requireAuth('student');
+    greetUser();
+
+    async function loadProfessors() {
+      try {
+        const professors = await AuthAPI.getProfessors();
+        const grid = document.getElementById('professors-grid');
+
+        if (!professors.length) {
+          grid.innerHTML = '<p style="color:var(--muted)">No professors registered yet.</p>';
+          return;
+        }
+
+        grid.innerHTML = professors.map(p => `
+          <div class="professor-card">
+            <div class="professor-avatar">${p.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <div class="professor-name">${p.name}</div>
+              <div class="professor-email">${p.email}</div>
+            </div>
+            <a href="/student/slots.html?professorId=${p._id}&professorName=${encodeURIComponent(p.name)}"
+               class="btn btn-primary" style="margin-top:4px;">
+              View Slots
+            </a>
+          </div>
+        `).join('');
+      } catch (err) {
+        showError('msg', err.message);
+      }
+    }
+
+    loadProfessors();
+  </script>
+</body>
+</html>

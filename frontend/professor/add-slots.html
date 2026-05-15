@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Slots</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a class="navbar-brand" href="#">📅 AppointmentSys</a>
+    <div class="navbar-right">
+      <span>Hello, <strong id="username-display"></strong></span>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-header">
+      <h1>Add Availability</h1>
+      <p>Set the time slots when you are free for appointments</p>
+    </div>
+
+    <div class="nav-links">
+      <a href="/professor/dashboard.html">Bookings</a>
+      <a href="/professor/add-slots.html" class="active">Add Slots</a>
+    </div>
+
+    <!-- Add slot form -->
+    <div class="card">
+      <h2>New Slot</h2>
+      <div id="msg" class="alert"></div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="date" />
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div class="form-group">
+          <label>Start Time</label>
+          <input type="time" id="startTime" />
+        </div>
+        <div class="form-group">
+          <label>End Time</label>
+          <input type="time" id="endTime" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="addSlotBtn" data-label="Add Slot" onclick="handleAddSlot()">
+        Add Slot
+      </button>
+    </div>
+
+    <!-- Existing slots -->
+    <div class="card">
+      <h2>Your Slots</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="slots-list">
+          <tr><td colspan="4" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script>
+    requireAuth('professor');
+    greetUser();
+
+    const { userId } = getUser();
+
+    async function loadMySlots() {
+      try {
+        const slots = await SlotAPI.getSlots(userId);
+        const tbody = document.getElementById('slots-list');
+
+        if (!slots.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty">No slots added yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = slots.map(slot => `
+          <tr>
+            <td>${slot.date}</td>
+            <td>${slot.startTime}</td>
+            <td>${slot.endTime}</td>
+            <td>
+              <span class="badge ${slot.isBooked ? 'badge-red' : 'badge-green'}">
+                ${slot.isBooked ? 'Booked' : 'Available'}
+              </span>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        // silently fail
+      }
+    }
+
+    async function handleAddSlot() {
+      hideAlert('msg');
+      const date      = document.getElementById('date').value;
+      const startTime = document.getElementById('startTime').value;
+      const endTime   = document.getElementById('endTime').value;
+
+      if (!date || !startTime || !endTime) return showError('msg', 'Please fill in all fields.');
+      if (startTime >= endTime) return showError('msg', 'End time must be after start time.');
+
+      setLoading('addSlotBtn', true);
+      try {
+        // Send exactly what the model expects: date, startTime, endTime
+        await SlotAPI.addSlot({ date, startTime, endTime });
+        showSuccess('msg', 'Slot added successfully!');
+        document.getElementById('date').value      = '';
+        document.getElementById('startTime').value = '';
+        document.getElementById('endTime').value   = '';
+        loadMySlots();
+      } catch (err) {
+        showError('msg', err.message);
+      } finally {
+        setLoading('addSlotBtn', false);
+      }
+    }
+
+    loadMySlots();
+  </script>
+</body>
+</html>

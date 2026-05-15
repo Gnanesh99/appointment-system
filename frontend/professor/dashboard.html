@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professor Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a class="navbar-brand" href="#">📅 AppointmentSys</a>
+    <div class="navbar-right">
+      <span>Hello, <strong id="username-display"></strong></span>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-header">
+      <h1>Professor Dashboard</h1>
+      <p>Manage your appointments and availability</p>
+    </div>
+
+    <div class="nav-links">
+      <a href="/professor/dashboard.html" class="active">Bookings</a>
+      <a href="/professor/add-slots.html">Add Slots</a>
+    </div>
+
+    <div class="card">
+      <h2>Incoming Appointments</h2>
+      <div id="msg" class="alert"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Email</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="bookings-list">
+          <tr><td colspan="6" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script>
+    requireAuth('professor');
+    greetUser();
+
+    async function loadBookings() {
+      try {
+        const appointments = await AppointmentAPI.professorAppointments();
+        const tbody = document.getElementById('bookings-list');
+
+        if (!appointments.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty">No bookings yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = appointments.map(appt => {
+          const isCancelled = appt.status === 'cancelled';
+          const badgeClass  = isCancelled ? 'badge-red' : 'badge-blue';
+          const date = appt.availability ? appt.availability.date : '—';
+          const time = appt.availability
+            ? `${appt.availability.startTime} - ${appt.availability.endTime}`
+            : '—';
+
+          return `
+            <tr>
+              <td><strong>${appt.student?.name || '—'}</strong></td>
+              <td>${appt.student?.email || '—'}</td>
+              <td>${date}</td>
+              <td>${time}</td>
+              <td><span class="badge ${badgeClass}">${appt.status}</span></td>
+              <td>
+                ${!isCancelled
+                  ? `<button class="btn btn-danger"
+                       onclick="cancelAppointment('${appt._id}')">
+                       Cancel
+                     </button>`
+                  : '—'
+                }
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        showError('msg', err.message);
+      }
+    }
+
+    async function cancelAppointment(id) {
+      if (!confirm('Cancel this appointment?')) return;
+      hideAlert('msg');
+      try {
+        await AppointmentAPI.cancel(id);
+        showSuccess('msg', 'Appointment cancelled successfully.');
+        loadBookings(); // refresh the table
+      } catch (err) {
+        showError('msg', err.message);
+      }
+    }
+
+    loadBookings();
+  </script>
+</body>
+</html>
