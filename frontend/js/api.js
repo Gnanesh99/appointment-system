@@ -1,6 +1,6 @@
 // api.js - all backend API calls in one place
 
-const BASE_URL = 'http://localhost:5000/api';
+const BASE_URL = 'https://appointment-system-2c0p.onrender.com/api';
 
 async function apiFetch(endpoint, method = 'GET', body = null) {
   const token = localStorage.getItem('token');
